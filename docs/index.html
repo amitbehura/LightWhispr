@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LightWhispr — Local Speech-to-Text</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0c0c10;
+      color: #e4e4e7;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 80px 24px 60px;
+      text-align: center;
+    }
+    .icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 40px;
+    }
+    h1 {
+      font-size: 40px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+    .tagline {
+      font-size: 18px;
+      color: #8c8c96;
+      margin-bottom: 40px;
+    }
+    .pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    .pill {
+      padding: 6px 18px;
+      border-radius: 100px;
+      background: rgba(79, 110, 247, 0.1);
+      color: #7b93f8;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    .download-btn {
+      display: inline-block;
+      padding: 16px 48px;
+      background: #4f6ef7;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .download-btn:hover {
+      background: #3d5ce8;
+      transform: translateY(-1px);
+    }
+    .download-btn:active {
+      transform: translateY(0);
+    }
+    .download-meta {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #52525b;
+    }
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: #1e1e24;
+      margin: 56px auto;
+    }
+    .steps {
+      display: flex;
+      gap: 32px;
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .step {
+      flex: 1;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #16161b;
+      border: 1px solid #27272a;
+      color: #7b93f8;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .step-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #e4e4e7;
+      margin-bottom: 4px;
+    }
+    .step-desc {
+      font-size: 13px;
+      color: #52525b;
+    }
+    .features {
+      text-align: left;
+      background: #12121a;
+      border: 1px solid #1e1e26;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 56px;
+    }
+    .features h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #52525b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 20px;
+    }
+    .feature-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .feature-row + .feature-row {
+      border-top: 1px solid #1a1a22;
+    }
+    .feature-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4f6ef7;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .feature-text {
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+    .feature-text strong {
+      color: #e4e4e7;
+      font-weight: 500;
+    }
+    .footer {
+      font-size: 12px;
+      color: #3f3f46;
+    }
+    .footer a {
+      color: #52525b;
+      text-decoration: none;
+    }
+    @media (max-width: 520px) {
+      .page { padding: 48px 20px 40px; }
+      h1 { font-size: 30px; }
+      .tagline { font-size: 16px; }
+      .steps { flex-direction: column; gap: 24px; }
+      .download-btn { padding: 14px 36px; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="icon">
+      <svg viewBox="0 0 512 512" width="96" height="96">
+        <rect width="512" height="512" rx="100" fill="#0c0c10"/>
+        <path d="M256 460 L160 200 Q256 20 400 60 Q320 80 280 160 Z" fill="#4f6ef7"/>
+        <path d="M256 460 L352 200 Q256 20 400 60 Q360 100 300 180 Z" fill="#4f6ef7" opacity="0.55"/>
+        <rect x="240" y="390" width="32" height="80" rx="4" fill="white" transform="rotate(-2 256 430)"/>
+        <path d="M248 390 L256 460 L264 390" fill="white"/>
+      </svg>
+    </div>
+
+    <h1>LightWhispr</h1>
+    <p class="tagline">Local speech-to-text. Press a key, speak, done.</p>
+
+    <div class="pills">
+      <span class="pill">Offline</span>
+      <span class="pill">Private</span>
+      <span class="pill">Fast</span>
+    </div>
+
+    <a class="download-btn" href="https://github.com/amitbehura/LightWhispr/releases/download/v0.1.0/LightWhispr_0.1.0_x64-setup.exe">
+      Download for Windows
+    </a>
+    <p class="download-meta">v0.1.0 &middot; 3.3 MB &middot; Windows 10/11</p>
+
+    <div class="divider"></div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Install</div>
+        <div class="step-desc">Run the installer. Takes 10 seconds.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Press F9</div>
+        <div class="step-desc">Anywhere on your computer. Start speaking.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Done</div>
+        <div class="step-desc">Text appears where your cursor is.</div>
+      </div>
+    </div>
+
+    <div class="features">
+      <h2>What you get</h2>
+      <div class="feature-row">
+        <div class="feature-dot"></div>
+        <div class="feature-text"><strong>100% local</strong> — your voice never leaves your machine. No cloud, no accounts, no internet needed.</div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-dot"></div>
+        <div class="feature-text"><strong>Whisper AI</strong> — powered by OpenAI's Whisper model, running locally via whisper.cpp.</div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-dot"></div>
+        <div class="feature-text"><strong>Push-to-talk or toggle</strong> — hold the hotkey to record, or press once to start and again to stop.</div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-dot"></div>
+        <div class="feature-text"><strong>Auto-paste</strong> — transcribed text is pasted directly into whatever app you're using.</div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-dot"></div>
+        <div class="feature-text"><strong>Customizable</strong> — change hotkey, switch models, pick your language, toggle sound feedback.</div>
+      </div>
+      <div class="feature-row">
+        <div class="feature-dot"></div>
+        <div class="feature-text"><strong>3.3 MB</strong> — lightweight tray app. Downloads the speech model on first run (~142 MB).</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      LightWhispr v0.1.0 &middot; Built by Amit Behura &middot;
+      <a href="https://github.com/amitbehura/LightWhispr">View on GitHub</a>
+    </div>
+  </div>
+</body>
+</html>
