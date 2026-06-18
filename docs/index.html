@@ -3,186 +3,774 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LightWhispr — Local Speech-to-Text</title>
+  <title>LightWhispr — Local Speech-to-Text for Windows</title>
+  <meta name="description" content="Press a key, speak, done. LightWhispr transcribes your voice and types it anywhere — entirely offline, no cloud, no accounts.">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --blue: #4f6ef7;
+      --blue-dark: #3d5ce8;
+      --blue-light: rgba(79, 110, 247, 0.08);
+      --blue-border: rgba(79, 110, 247, 0.18);
+      --text: #09090b;
+      --text-2: #3f3f46;
+      --text-3: #71717a;
+      --text-4: #a1a1aa;
+      --border: #e4e4e7;
+      --surface: #fafafa;
+      --surface-2: #f4f4f5;
+      --white: #ffffff;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #ffffff;
-      color: #18181b;
+      background: var(--white);
+      color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .page {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 80px 24px 60px;
-      text-align: center;
-    }
-    .icon {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 40px;
-    }
-    h1 {
-      font-size: 40px;
-      font-weight: 600;
-      color: #09090b;
-      letter-spacing: -1px;
-      margin-bottom: 12px;
-    }
-    .tagline {
-      font-size: 18px;
-      color: #71717a;
-      margin-bottom: 40px;
-    }
-    .pills {
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 24px;
+      height: 60px;
       display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 48px;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.2s, box-shadow 0.2s, backdrop-filter 0.2s;
     }
-    .pill {
-      padding: 6px 18px;
-      border-radius: 100px;
-      background: rgba(79, 110, 247, 0.08);
-      color: #4f6ef7;
+
+    nav.scrolled {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-logo svg { flex-shrink: 0; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-gh {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text-2);
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.3px;
-      border: 1px solid rgba(79, 110, 247, 0.18);
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
-    .download-btn {
-      display: inline-block;
-      padding: 16px 48px;
-      background: #4f6ef7;
+
+    .nav-gh:hover {
+      border-color: #d4d4d8;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .nav-dl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--blue);
       color: #fff;
-      font-size: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .nav-dl:hover { background: var(--blue-dark); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 600px;
+      background: radial-gradient(ellipse at 50% 40%, rgba(79, 110, 247, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-icon {
+      margin-bottom: 40px;
+      animation: float 4s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 28px;
+      letter-spacing: 0.2px;
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 700;
+      letter-spacing: -2.5px;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, #4f6ef7 0%, #7c5cfc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-3);
+      max-width: 480px;
+      margin-bottom: 48px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 15px;
       font-weight: 600;
       border-radius: 12px;
       text-decoration: none;
-      transition: background 0.15s, transform 0.15s;
+      transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 14px rgba(79, 110, 247, 0.3);
     }
-    .download-btn:hover {
-      background: #3d5ce8;
+
+    .btn-primary:hover {
+      background: var(--blue-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(79, 110, 247, 0.35);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: var(--white);
+      color: var(--text-2);
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 12px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+      border-color: #d4d4d8;
       transform: translateY(-1px);
     }
-    .download-btn:active {
-      transform: translateY(0);
-    }
-    .download-meta {
-      margin-top: 14px;
+
+    .hero-meta {
       font-size: 13px;
-      color: #a1a1aa;
+      color: var(--text-4);
     }
-    .divider {
-      width: 48px;
-      height: 1px;
-      background: #e4e4e7;
-      margin: 56px auto;
-    }
-    .steps {
+
+    /* ── DEMO STRIP ── */
+    .demo-strip {
+      padding: 0 24px 80px;
       display: flex;
-      gap: 32px;
-      text-align: center;
-      margin-bottom: 56px;
+      justify-content: center;
     }
-    .step {
-      flex: 1;
+
+    .demo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 32px;
+      max-width: 640px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 24px;
     }
-    .step-num {
+
+    .demo-key {
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: #f4f4f5;
-      border: 1px solid #e4e4e7;
-      color: #4f6ef7;
+      width: 52px;
+      height: 52px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--border);
+      border-radius: 10px;
       font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 14px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
-    .step-title {
-      font-size: 15px;
-      font-weight: 500;
-      color: #18181b;
-      margin-bottom: 4px;
-    }
-    .step-desc {
-      font-size: 13px;
-      color: #71717a;
-    }
-    .features {
-      text-align: left;
-      background: #fafafa;
-      border: 1px solid #e4e4e7;
-      border-radius: 16px;
-      padding: 32px;
-      margin-bottom: 56px;
-    }
-    .features h2 {
-      font-size: 14px;
-      font-weight: 600;
-      color: #a1a1aa;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 20px;
-    }
-    .feature-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 12px 0;
-    }
-    .feature-row + .feature-row {
-      border-top: 1px solid #f0f0f2;
-    }
-    .feature-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4f6ef7;
-      margin-top: 7px;
+
+    .demo-arrow {
+      color: var(--border);
+      font-size: 20px;
       flex-shrink: 0;
     }
-    .feature-text {
-      font-size: 14px;
-      color: #52525b;
+
+    .demo-wave {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 52px;
     }
-    .feature-text strong {
-      color: #18181b;
-      font-weight: 500;
+
+    .demo-wave span {
+      display: block;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--blue);
+      animation: wave 1.2s ease-in-out infinite;
     }
-    .footer {
+
+    .demo-wave span:nth-child(1) { height: 16px; animation-delay: 0s; }
+    .demo-wave span:nth-child(2) { height: 28px; animation-delay: 0.1s; }
+    .demo-wave span:nth-child(3) { height: 36px; animation-delay: 0.2s; }
+    .demo-wave span:nth-child(4) { height: 24px; animation-delay: 0.3s; }
+    .demo-wave span:nth-child(5) { height: 32px; animation-delay: 0.4s; }
+    .demo-wave span:nth-child(6) { height: 20px; animation-delay: 0.15s; }
+    .demo-wave span:nth-child(7) { height: 28px; animation-delay: 0.25s; }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .demo-text {
+      flex: 1;
+    }
+
+    .demo-text-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-4);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .demo-text-output {
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 16px;
+      background: var(--blue);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* ── SECTION SHARED ── */
+    section {
+      padding: 96px 24px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section-label {
       font-size: 12px;
-      color: #a1a1aa;
+      font-weight: 600;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
     }
-    .footer a {
-      color: #71717a;
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -1.2px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-3);
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    /* ── STEPS ── */
+    .steps-section { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .steps-header { text-align: center; margin-bottom: 64px; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      position: relative;
+    }
+
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: calc(16.66% + 24px);
+      right: calc(16.66% + 24px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue) 0%, var(--blue) 100%);
+      background: repeating-linear-gradient(90deg, var(--blue) 0, var(--blue) 6px, transparent 6px, transparent 12px);
+      opacity: 0.3;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 32px;
+    }
+
+    .step-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--blue);
+      color: var(--blue);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 0 6px var(--white);
+    }
+
+    .step-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+
+    /* ── FEATURES ── */
+    .features-section { background: var(--white); }
+
+    .features-header { margin-bottom: 56px; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.07);
+      border-color: #d4d4d8;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+
+    /* ── OPEN SOURCE ── */
+    .oss-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .oss-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .oss-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .oss-tag {
+      padding: 4px 12px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+
+    .oss-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .oss-card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .oss-card-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .oss-card-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .oss-card-url {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text-3);
+      font-family: monospace;
+    }
+
+    .oss-card-body {
+      padding: 24px;
+    }
+
+    .oss-repo-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 8px;
       text-decoration: none;
+      display: block;
     }
-    .footer a:hover {
-      color: #4f6ef7;
+
+    .oss-repo-name:hover { text-decoration: underline; }
+
+    .oss-repo-desc {
+      font-size: 14px;
+      color: var(--text-3);
+      margin-bottom: 20px;
+      line-height: 1.5;
     }
+
+    .oss-repo-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .oss-repo-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .oss-repo-actions {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .oss-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-decoration: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .oss-btn:hover { background: var(--surface-2); border-color: #d4d4d8; }
+
+    /* ── DOWNLOAD CTA ── */
+    .cta-section {
+      background: var(--white);
+      text-align: center;
+    }
+
+    .cta-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .cta-section .section-title { margin-bottom: 12px; }
+
+    .cta-section .section-sub { margin: 0 auto 40px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .footer-left {
+      font-size: 13px;
+      color: var(--text-4);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-4);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .footer-links a:hover { color: var(--text-2); }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stagger-1 { transition-delay: 0.05s; }
+    .stagger-2 { transition-delay: 0.12s; }
+    .stagger-3 { transition-delay: 0.19s; }
+    .stagger-4 { transition-delay: 0.26s; }
+    .stagger-5 { transition-delay: 0.33s; }
+    .stagger-6 { transition-delay: 0.4s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 16px; }
+      .nav-gh span { display: none; }
+
+      .hero { padding: 100px 20px 60px; }
+
+      .demo-card { flex-wrap: wrap; gap: 16px; justify-content: center; }
+
+      section { padding: 72px 20px; }
+
+      .steps-grid { grid-template-columns: 1fr; gap: 40px; }
+      .steps-grid::before { display: none; }
+
+      .features-grid { grid-template-columns: 1fr 1fr; }
+
+      .oss-inner { grid-template-columns: 1fr; gap: 40px; }
+
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+
     @media (max-width: 520px) {
-      .page { padding: 48px 20px 40px; }
-      h1 { font-size: 30px; }
-      .tagline { font-size: 16px; }
-      .steps { flex-direction: column; gap: 24px; }
-      .download-btn { padding: 14px 36px; font-size: 15px; }
+      h1 { letter-spacing: -1.5px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <div class="icon">
-      <svg viewBox="0 0 512 512" width="96" height="96">
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 40 40" width="32" height="32">
+        <rect width="40" height="40" rx="9" fill="#0c0c10"/>
+        <path d="M20 36 L12.5 15.6 Q20 1.6 31.3 4.7 Q25 6.3 21.9 12.5 Z" fill="#4f6ef7"/>
+        <path d="M20 36 L27.5 15.6 Q20 1.6 31.3 4.7 Q28.1 7.8 23.4 14.1 Z" fill="#4f6ef7" opacity="0.55"/>
+        <rect x="18.8" y="30.5" width="2.5" height="6.3" rx="0.5" fill="white" transform="rotate(-2 20 33.6)"/>
+        <path d="M19.4 30.5 L20 36 L20.6 30.5" fill="white"/>
+      </svg>
+      LightWhispr
+    </a>
+    <div class="nav-links">
+      <a href="https://github.com/amitbehura/LightWhispr" target="_blank" rel="noopener" class="nav-gh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+      <a href="https://github.com/amitbehura/LightWhispr/releases/download/v0.1.0/LightWhispr_0.1.0_x64-setup.exe" class="nav-dl">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download
+      </a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-icon">
+      <svg viewBox="0 0 512 512" width="100" height="100">
         <rect width="512" height="512" rx="100" fill="#0c0c10"/>
         <path d="M256 460 L160 200 Q256 20 400 60 Q320 80 280 160 Z" fill="#4f6ef7"/>
         <path d="M256 460 L352 200 Q256 20 400 60 Q360 100 300 180 Z" fill="#4f6ef7" opacity="0.55"/>
@@ -191,72 +779,323 @@
       </svg>
     </div>
 
-    <h1>LightWhispr</h1>
-    <p class="tagline">Local speech-to-text. Press a key, speak, done.</p>
-
-    <div class="pills">
-      <span class="pill">Offline</span>
-      <span class="pill">Private</span>
-      <span class="pill">Fast</span>
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Open Source · MIT License
     </div>
 
-    <a class="download-btn" href="https://github.com/amitbehura/LightWhispr/releases/download/v0.1.0/LightWhispr_0.1.0_x64-setup.exe">
-      Download for Windows
-    </a>
-    <p class="download-meta">v0.1.0 &middot; 3.3 MB &middot; Windows 10/11</p>
+    <h1>Your voice,<br><span>typed anywhere.</span></h1>
 
-    <div class="divider"></div>
+    <p class="hero-sub">
+      Press F9, speak, and your words appear wherever your cursor is.
+      Powered by Whisper AI — runs entirely on your machine. No cloud, no accounts, no internet needed.
+    </p>
 
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-title">Install</div>
-        <div class="step-desc">Run the installer. Takes 10 seconds.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-title">Press F9</div>
-        <div class="step-desc">Anywhere on your computer. Start speaking.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-title">Done</div>
-        <div class="step-desc">Text appears where your cursor is.</div>
-      </div>
+    <div class="hero-actions">
+      <a href="https://github.com/amitbehura/LightWhispr/releases/download/v0.1.0/LightWhispr_0.1.0_x64-setup.exe" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download for Windows
+      </a>
+      <a href="https://github.com/amitbehura/LightWhispr" target="_blank" rel="noopener" class="btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+        </svg>
+        View on GitHub
+      </a>
     </div>
 
-    <div class="features">
-      <h2>What you get</h2>
-      <div class="feature-row">
-        <div class="feature-dot"></div>
-        <div class="feature-text"><strong>100% local</strong> — your voice never leaves your machine. No cloud, no accounts, no internet needed.</div>
-      </div>
-      <div class="feature-row">
-        <div class="feature-dot"></div>
-        <div class="feature-text"><strong>Whisper AI</strong> — powered by OpenAI's Whisper model, running locally via whisper.cpp.</div>
-      </div>
-      <div class="feature-row">
-        <div class="feature-dot"></div>
-        <div class="feature-text"><strong>Push-to-talk or toggle</strong> — hold the hotkey to record, or press once to start and again to stop.</div>
-      </div>
-      <div class="feature-row">
-        <div class="feature-dot"></div>
-        <div class="feature-text"><strong>Auto-paste</strong> — transcribed text is pasted directly into whatever app you're using.</div>
-      </div>
-      <div class="feature-row">
-        <div class="feature-dot"></div>
-        <div class="feature-text"><strong>Customizable</strong> — change hotkey, switch models, pick your language, toggle sound feedback.</div>
-      </div>
-      <div class="feature-row">
-        <div class="feature-dot"></div>
-        <div class="feature-text"><strong>3.3 MB</strong> — lightweight tray app. Downloads the speech model on first run (~142 MB).</div>
-      </div>
-    </div>
+    <p class="hero-meta">v0.1.0 &middot; 3.3 MB installer &middot; Windows 10 &amp; 11 &middot; 64-bit</p>
+  </section>
 
-    <div class="footer">
-      LightWhispr v0.1.0 &middot; Built by Amit Behura &middot;
-      <a href="https://github.com/amitbehura/LightWhispr">View on GitHub</a>
+  <!-- DEMO STRIP -->
+  <div class="demo-strip">
+    <div class="demo-card fade-up">
+      <div class="demo-key">F9</div>
+      <div class="demo-arrow">→</div>
+      <div class="demo-wave">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="demo-arrow">→</div>
+      <div class="demo-text">
+        <div class="demo-text-label">Typed at your cursor</div>
+        <div class="demo-text-output" id="demo-output">Schedule the meeting for Thursday<span class="cursor"></span></div>
+      </div>
     </div>
   </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="steps-section">
+    <div class="container">
+      <div class="steps-header fade-up">
+        <div class="section-label">How it works</div>
+        <div class="section-title">Three steps. That's it.</div>
+      </div>
+      <div class="steps-grid">
+        <div class="step fade-up stagger-1">
+          <div class="step-num">1</div>
+          <div class="step-title">Install</div>
+          <div class="step-desc">Run the 3.3 MB installer. On first launch, LightWhispr downloads the Whisper model once (~142 MB) in the background.</div>
+        </div>
+        <div class="step fade-up stagger-2">
+          <div class="step-num">2</div>
+          <div class="step-title">Press F9 &amp; Speak</div>
+          <div class="step-desc">Works in any app — browser, email, Word, Slack, anywhere. Hold to record, or press once to toggle.</div>
+        </div>
+        <div class="step fade-up stagger-3">
+          <div class="step-num">3</div>
+          <div class="step-title">Text appears</div>
+          <div class="step-desc">Transcription runs locally in under a second. Text is pasted directly where your cursor is. No clipboard history, no cloud logs.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div class="container">
+      <div class="features-header fade-up">
+        <div class="section-label">Features</div>
+        <div class="section-title">Everything you need.<br>Nothing you don't.</div>
+        <div class="section-sub" style="margin-top:12px;">Built to stay out of the way. No popups, no dashboards, no upsells. Just speech-to-text that works.</div>
+      </div>
+      <div class="features-grid">
+
+        <div class="feature-card fade-up stagger-1">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div class="feature-title">100% Private</div>
+          <div class="feature-desc">Your voice never leaves your machine. No API keys, no cloud processing, no data logging — ever.</div>
+        </div>
+
+        <div class="feature-card fade-up stagger-2">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </div>
+          <div class="feature-title">Instant Paste</div>
+          <div class="feature-desc">Transcription runs in under a second. Text is injected directly into whatever app you're using.</div>
+        </div>
+
+        <div class="feature-card fade-up stagger-3">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </div>
+          <div class="feature-title">Whisper AI</div>
+          <div class="feature-desc">Powered by OpenAI's Whisper model running via whisper.cpp. Accurate, multilingual, and fully local.</div>
+        </div>
+
+        <div class="feature-card fade-up stagger-4">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+            </svg>
+          </div>
+          <div class="feature-title">Push-to-Talk or Toggle</div>
+          <div class="feature-desc">Hold F9 while speaking, or press once to start and again to stop. Pick whichever fits your style.</div>
+        </div>
+
+        <div class="feature-card fade-up stagger-5">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+          </div>
+          <div class="feature-title">Fully Customizable</div>
+          <div class="feature-desc">Change the hotkey, switch between Whisper models, set your language, toggle sound feedback, enable auto-start.</div>
+        </div>
+
+        <div class="feature-card fade-up stagger-6">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+          </div>
+          <div class="feature-title">Lightweight Tray App</div>
+          <div class="feature-desc">3.3 MB installer. Lives quietly in your system tray. Zero CPU when not recording.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- OPEN SOURCE -->
+  <section class="oss-section">
+    <div class="container">
+      <div class="oss-inner">
+        <div class="fade-up">
+          <div class="section-label">Open Source</div>
+          <div class="section-title">Built in the open.<br>Free forever.</div>
+          <div class="section-sub" style="margin-top:12px;">
+            LightWhispr is MIT licensed. Read the code, fork it, build on it.
+            No tracking, no telemetry, no business model. Just a tool that works.
+          </div>
+          <div class="oss-tags">
+            <span class="oss-tag">MIT License</span>
+            <span class="oss-tag">Tauri v2</span>
+            <span class="oss-tag">Rust</span>
+            <span class="oss-tag">whisper.cpp</span>
+            <span class="oss-tag">React</span>
+            <span class="oss-tag">Windows</span>
+          </div>
+        </div>
+
+        <div class="fade-up stagger-2">
+          <div class="oss-card">
+            <div class="oss-card-header">
+              <div class="oss-card-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="oss-card-url">github.com/amitbehura/LightWhispr</div>
+            </div>
+            <div class="oss-card-body">
+              <a href="https://github.com/amitbehura/LightWhispr" target="_blank" rel="noopener" class="oss-repo-name">amitbehura / LightWhispr</a>
+              <div class="oss-repo-desc">Local, offline speech-to-text for Windows. Press a key, speak, and text appears at your cursor — powered by Whisper AI.</div>
+              <div class="oss-repo-meta">
+                <span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/><line x1="1.05" y1="12" x2="7" y2="12"/><line x1="17.01" y1="12" x2="22.96" y2="12"/>
+                  </svg>
+                  Rust
+                </span>
+                <span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  Star
+                </span>
+                <span>MIT License</span>
+                <span>v0.1.0</span>
+              </div>
+            </div>
+            <div class="oss-repo-actions">
+              <a href="https://github.com/amitbehura/LightWhispr" target="_blank" rel="noopener" class="oss-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+                View Repository
+              </a>
+              <a href="https://github.com/amitbehura/LightWhispr/releases" target="_blank" rel="noopener" class="oss-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Releases
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-inner fade-up">
+        <div class="section-label">Ready to try it?</div>
+        <div class="section-title">Start dictating in 60 seconds.</div>
+        <div class="section-sub">Free. Open source. No account. Works offline. Just install and press F9.</div>
+        <div class="hero-actions" style="margin-top:40px;">
+          <a href="https://github.com/amitbehura/LightWhispr/releases/download/v0.1.0/LightWhispr_0.1.0_x64-setup.exe" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download for Windows — Free
+          </a>
+          <a href="https://github.com/amitbehura/LightWhispr" target="_blank" rel="noopener" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            Star on GitHub
+          </a>
+        </div>
+        <p class="hero-meta" style="margin-top:20px;">v0.1.0 &middot; 3.3 MB &middot; Windows 10/11 &middot; 64-bit</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">LightWhispr v0.1.0 &middot; MIT License &middot; Built by Amit Behura</div>
+    <div class="footer-links">
+      <a href="https://github.com/amitbehura/LightWhispr" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/amitbehura/LightWhispr/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/amitbehura/LightWhispr/blob/master/LICENSE" target="_blank" rel="noopener">License</a>
+    </div>
+  </footer>
+
+  <script>
+    // Navbar blur on scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // Scroll-triggered fade-up
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Typewriter demo
+    const phrases = [
+      'Schedule the meeting for Thursday',
+      'Add milk and eggs to the shopping list',
+      'Reply to the email from Sarah',
+      'The quarterly report looks good overall',
+      'Set a reminder for 3pm tomorrow',
+    ];
+    const output = document.getElementById('demo-output');
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    let paused = false;
+
+    function type() {
+      if (paused) return;
+      const current = phrases[phraseIndex];
+      const textNode = output.firstChild;
+
+      if (!deleting) {
+        if (charIndex < current.length) {
+          textNode.textContent = current.slice(0, ++charIndex);
+          setTimeout(type, 45);
+        } else {
+          paused = true;
+          setTimeout(() => { paused = false; deleting = true; type(); }, 2200);
+        }
+      } else {
+        if (charIndex > 0) {
+          textNode.textContent = current.slice(0, --charIndex);
+          setTimeout(type, 28);
+        } else {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          setTimeout(type, 300);
+        }
+      }
+    }
+
+    // Prep the output node
+    const cursor = output.querySelector('.cursor');
+    const textNode = document.createTextNode('');
+    output.insertBefore(textNode, cursor);
+    output.firstChild.textContent = '';
+    setTimeout(type, 800);
+  </script>
+
 </body>
 </html>
